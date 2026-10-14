@@ -2,24 +2,35 @@ import {
   allowAllModules,
   FREIGHTER_ID,
   ISupportedWallet,
+  ModuleInterface,
   StellarWalletsKit,
   WalletNetwork,
 } from "@creit.tech/stellar-wallets-kit";
 import { NetworkString, WalletConnectionData } from "./types";
+import { stickyAvailability } from "./availability";
 import { DEFAULT_NETWORK, SUPPORTED_NETWORKS } from "@/app/config";
 const WALLET_CONNECTION_KEY = "coop-stable-wallet-connection";
+const AVAILABILITY_WAIT_MS = 2500;
 
 let kit: StellarWalletsKit | null = null;
+let modules: ModuleInterface[] = [];
 
 function getKit(): StellarWalletsKit {
   if (!kit) {
+    modules = allowAllModules().map(stickyAvailability);
     kit = new StellarWalletsKit({
       network: DEFAULT_NETWORK === SUPPORTED_NETWORKS.TESTNET ? WalletNetwork.TESTNET : WalletNetwork.PUBLIC,
       selectedWalletId: FREIGHTER_ID,
-      modules: allowAllModules(),
+      modules,
     });
   }
   return kit;
+}
+
+/** Let every probe settle before the modal's own 500 ms race reads the cached answers. */
+function settleAvailability() {
+  const timer = new Promise((resolve) => setTimeout(resolve, AVAILABILITY_WAIT_MS));
+  return Promise.race([timer, Promise.all(modules.map((mod) => mod.isAvailable()))]);
 }
 
 function isConnectionValid(data: WalletConnectionData): boolean {
@@ -95,6 +106,8 @@ export async function connectWallet(
   onConnected: (account: string, network: NetworkString) => void,
   onClosed?: () => void,
 ) {
+  getKit();
+  await settleAvailability();
   await getKit().openModal({
     onWalletSelected: async (option: ISupportedWallet) => {
       getKit().setWallet(option.id);
