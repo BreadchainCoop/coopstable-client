@@ -11,6 +11,7 @@ import { stickyAvailability } from "./availability";
 import { DEFAULT_NETWORK, SUPPORTED_NETWORKS } from "@/app/config";
 const WALLET_CONNECTION_KEY = "coop-stable-wallet-connection";
 const AVAILABILITY_WAIT_MS = 2500;
+const RESTORE_TIMEOUT_MS = 5000;
 
 let kit: StellarWalletsKit | null = null;
 let modules: ModuleInterface[] = [];
@@ -86,9 +87,16 @@ export async function restoreConnection(
 
     getKit().setWallet(savedInfo.walletId);
 
-    const { address } = await getKit().getAddress();
-    const { network } = await getKit().getNetwork();
-    
+    // Silent restore: requestAccess would open the wallet's popup and park the page on "loading" until answered.
+    const read = async () => ({
+      address: (await getKit().getAddress({ skipRequestAccess: true })).address,
+      network: (await getKit().getNetwork()).network,
+    });
+    const timeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Wallet did not respond")), RESTORE_TIMEOUT_MS),
+    );
+    const { address, network } = await Promise.race([read(), timeout]);
+
     if (network !== "TESTNET" && network !== "PUBLIC") {
       throw new Error("Invalid network string");
     }
