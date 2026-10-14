@@ -5,6 +5,20 @@ import { IYieldControllerService, SupportedProtocols } from './types';
 import { SignTransaction } from '@stellar/stellar-sdk/contract';
 import { toBigInt } from '@/app/utils/tokenFormatting';
 
+/**
+ * A warm mint or burn simulates at ~0.015 XLM. When the protocol's contracts have expired, the network folds
+ * their restore (~60 XLM, 120 days of rent for everyone) into the member's fee. Refuse to prompt the wallet
+ * above this and let the claimer's keep-alive job warm the contracts instead.
+ */
+const COLD_FEE_STROOPS = 5_000_000;
+export const COLD_PROTOCOL_MESSAGE = 'The protocol is warming up, please try again in a few minutes.';
+
+function assertWarm(simulation: rpc.Api.SimulateTransactionSuccessResponse) {
+  if (Number(simulation.minResourceFee) > COLD_FEE_STROOPS) {
+    throw new Error(COLD_PROTOCOL_MESSAGE);
+  }
+}
+
 export class YieldControllerService implements IYieldControllerService {
     private readonly network: Network;
     private readonly config: NetworkConfig;
@@ -41,22 +55,13 @@ export class YieldControllerService implements IYieldControllerService {
       });
       
       const simulation = depositOp.simulation;
-      if (simulation) {
-        if(rpc.Api.isSimulationError(simulation)) {
-          throw new Error(simulation.error);
-        }
-        if (rpc.Api.isSimulationRestore(simulation)) {
-          await depositOp.restoreFootprint(simulation.restorePreamble);
-          
-          return await this.mintCUSD(amount);
-        }
-        if (rpc.Api.isSimulationSuccess(simulation)) {
-          const response = await depositOp.signAndSend({ signTransaction: this.signTransaction });
-          return response.sendTransactionResponse?.hash;
-        }
+      if (!simulation) return undefined;
+      if (rpc.Api.isSimulationError(simulation)) {
+        throw new Error(simulation.error);
       }
-      
-      return undefined;
+      assertWarm(simulation);
+      const response = await depositOp.signAndSend({ signTransaction: this.signTransaction });
+      return response.sendTransactionResponse?.hash;
     }
   
     async burnCUSD(amount: number): Promise<string | undefined> { 
@@ -74,21 +79,13 @@ export class YieldControllerService implements IYieldControllerService {
       });
       
       const simulation = withdrawOp.simulation;
-      if (simulation) {
-        if(rpc.Api.isSimulationError(simulation)) {
-          throw new Error(simulation.error);
-        }
-        if (rpc.Api.isSimulationRestore(simulation)) {
-          await withdrawOp.restoreFootprint(simulation.restorePreamble);
-          return await this.burnCUSD(amount);
-        }
-        if (rpc.Api.isSimulationSuccess(simulation)) {
-          const response = await withdrawOp.signAndSend({ signTransaction: this.signTransaction });
-          return response.sendTransactionResponse?.hash;
-        }
+      if (!simulation) return undefined;
+      if (rpc.Api.isSimulationError(simulation)) {
+        throw new Error(simulation.error);
       }
-      
-      return undefined;
+      assertWarm(simulation);
+      const response = await withdrawOp.signAndSend({ signTransaction: this.signTransaction });
+      return response.sendTransactionResponse?.hash;
     }
 
     async getYield(): Promise<string | undefined> {      
