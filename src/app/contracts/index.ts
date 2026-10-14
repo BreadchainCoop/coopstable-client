@@ -6,7 +6,7 @@ import * as YieldDistributorClient from "@/packages/yield_distributor/src/index"
 export function getYieldDistributorClient(network: Network, publicKey?: string) {
   return new YieldDistributorClient.Client({
     contractId: chainConfig[network].yieldDistributor.contractId,
-    networkPassphrase: YieldDistributorClient.Networks[network],
+    networkPassphrase: chainConfig[network].networkPassphrase,
     rpcUrl: chainConfig[network].sorobanUrl,
     allowHttp: true,
     publicKey,
@@ -18,7 +18,7 @@ export function getYieldControllerClient(
   publicKey?: string,
 ): YieldControllerClient.Client {
   return new YieldControllerClient.Client({
-    networkPassphrase: YieldControllerClient.Networks[network],
+    networkPassphrase: chainConfig[network].networkPassphrase,
     contractId: chainConfig[network].yieldController.contractId,
     rpcUrl: chainConfig[network].sorobanUrl,
     allowHttp: true,
@@ -29,7 +29,7 @@ export function getYieldControllerClient(
 export function getCUSDManagerClient(network: Network, publicKey?: string) {
   return new CUSDManagerCLient.Client({
     contractId: chainConfig[network].cusdManager.contractId,
-    networkPassphrase: CUSDManagerCLient.Networks[network],
+    networkPassphrase: chainConfig[network].networkPassphrase,
     rpcUrl: chainConfig[network].sorobanUrl,
     allowHttp: true,
     publicKey,

@@ -1,6 +1,6 @@
 import { DEFAULT_NETWORK, Network, NetworkConfig, getNetworkConfig } from '@/app/config';
 import { getYieldControllerClient } from '@/app/contracts';
-import { rpc } from '@/packages/lending_yield_controller/src/index'; 
+import { rpc } from '@stellar/stellar-sdk'; 
 import { IYieldControllerService, SupportedProtocols } from './types';
 import { SignTransaction } from '@stellar/stellar-sdk/contract';
 import { toBigInt } from '@/app/utils/tokenFormatting';

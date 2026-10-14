@@ -1,5 +1,4 @@
 import { STROOPS_PER_UNIT } from "@/app/constants";
-import { nativeToScVal, xdr } from "@stellar/stellar-sdk";
 
 /**
  * Convert stroops (smallest unit) to decimal string
@@ -185,16 +184,6 @@ export function toBigInt(value: string | number | bigint): bigint {
   
   // For numbers, convert to stroops
   return BigInt(Math.round(Number(value) * STROOPS_PER_UNIT));
-}
-
-/**
- * Convert value to BigInt stroops and then to ScVal for contract calls
- * @param value - Amount as string, number, or bigint
- * @param type - ScVal type (default: "i128")
- * @returns ScVal for contract parameters
- */
-export function parseLumen(value: string | number | bigint, type: string = "i128"): xdr.ScVal {
-  return nativeToScVal(toBigInt(value), { type });
 }
 
 /**
