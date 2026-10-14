@@ -38,6 +38,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {/* hero.jpg is a CSS background (found late); fetch it with the HTML */}
+        <link rel="preload" href="/hero.jpg" as="image" fetchPriority="high" />
+      </head>
       <body
         className={`${lato.variable} ${darkerGrotesque.variable} ${radioCanada.variable} ${radioCanadaBig.variable} antialiased bg-theme-grey-3 flex min-h-dvh flex-col`}
       >
