@@ -16,6 +16,9 @@
 		Cache-Control "public, max-age=3600"
 	}
 	header /_next/static/* Cache-Control "public, max-age=31536000, immutable"
+	# public/ files keep their names across deploys, so cache for a day, not forever
+	@media path *.jpg *.png *.svg *.ico *.webp *.woff2
+	header @media Cache-Control "public, max-age=86400"
 
 	try_files {path} {path}.html {path}/index.html
 	file_server
