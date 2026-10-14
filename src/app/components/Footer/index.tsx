@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className={cn(pageWrapClasses, "py-16 lg:flex justify-between items-end")}> 
+    <footer className={cn(pageWrapClasses, "w-full py-16 lg:flex justify-between items-end")}> 
       {/* Mobile */}
       <div className="lg:hidden flex flex-col items-center gap-1 mb-2">
           <div className="size-10">

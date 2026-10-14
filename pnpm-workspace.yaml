@@ -1,6 +1,7 @@
 packages: 
   - "packages/*"
 allowBuilds:
+  "@reown/appkit": false
   blake-hash: false
   bufferutil: false
   esbuild: true

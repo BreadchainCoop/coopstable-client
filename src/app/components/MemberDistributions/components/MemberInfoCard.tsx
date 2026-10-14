@@ -16,7 +16,7 @@ export function MemberInfoCard({
         <div className="bg-theme-grey-1 border-1 border-theme-grey-7 p-4">
             <div className="flex flex-col gap-2">
                 <h2 className="font-extrabold text-2xl text-theme-grey-8 font-theme-3 italic">{member.name}</h2>
-                <p className="text-[16px] text-theme-grey-6 font-theme-1 italic wrap-normal">{member.description}</p>
+                {member.description && <p className="text-[16px] text-theme-grey-6 font-theme-1 italic wrap-normal">{member.description}</p>}
                 <div className="flex justify-between items-center py-4 lg:justify-start lg:gap-4">
                     <Link 
                         href={getExplorerLinkForAddress(member.treasury, network)}  
@@ -28,7 +28,7 @@ export function MemberInfoCard({
                             <ExternalLinkIcon stroke="currentColor"/>
                         </div>
                     </Link>
-                    <Link 
+                    {member.website && <Link 
                         href={member.website} 
                         className="flex items-center gap-2 text-black text-[16px] font-theme-1 font-extrabold"
                         target="_blank"
@@ -37,7 +37,7 @@ export function MemberInfoCard({
                         <div className="size-7 h-fit"> 
                             <ExternalLinkIcon stroke="currentColor"/>
                         </div>
-                    </Link>
+                    </Link>}
                 </div>
             </div>
             <div className="flex flex-col font-theme-">
