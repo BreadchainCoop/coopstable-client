@@ -23,11 +23,12 @@ export interface IYieldDistributorService {
     isDistributionAvailable: () => Promise<boolean | undefined>;
     getDistributionPeriod: () => Promise<string | undefined>;
     getNextDistributionTime: () => Promise<string | undefined>;
-    getTotalMembers: () => Promise<number | undefined>;
+    getMembers: () => Promise<string[]>;
     getTreasuryShare: () => Promise<number | undefined>;
     timeBeforeNextDistribution: () => Promise<number | undefined>;
     getDistributionRound: () => Promise<number | undefined>;
     getTotalDistributed: () => Promise<string | undefined>;
+    getFundedProjects: () => Promise<number>;
 }
 
 export enum SupportedProtocols {

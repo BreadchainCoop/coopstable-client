@@ -1,0 +1,45 @@
+import {PendingHarvest} from './types';
+import {Spec, AssembledTransaction, Client as ContractClient, ClientOptions as ContractClientOptions, MethodOptions, ExternalExecutableRef} from '@stellar/stellar-sdk/contract';
+import {Address} from '@stellar/stellar-sdk';
+
+export interface Client {
+  get_apy(args: { protocol: string; asset: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<number>>;
+  upgrade(args: { new_wasm_hash: Uint8Array }, options?: MethodOptions): Promise<AssembledTransaction<void>>;
+  get_yield(args: { protocol: string; asset: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<bigint>>;
+  set_admin(args: { new_admin: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<void>>;
+  get_emissions(args: { protocol: string; asset: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<bigint>>;
+  harvest_yield(args: { protocol: string; asset: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<bigint>>;
+  cancel_harvest(args: { protocol: string; asset: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<void>>;
+  claim_emissions(args: { protocol: string; asset: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<bigint>>;
+  get_cusd_manager(options?: MethodOptions): Promise<AssembledTransaction<string>>;
+  recompound_yield(args: { protocol: string; asset: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<bigint>>;
+  set_cusd_manager(args: { cusd_manager: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<void>>;
+  deposit_collateral(args: { protocol: string; user: string | Address; asset: string | Address; amount: bigint }, options?: MethodOptions): Promise<AssembledTransaction<bigint>>;
+  get_pending_harvest(args: { protocol: string; asset: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<PendingHarvest | null>>;
+  withdraw_collateral(args: { protocol: string; user: string | Address; asset: string | Address; amount: bigint }, options?: MethodOptions): Promise<AssembledTransaction<bigint>>;
+  get_adapter_registry(options?: MethodOptions): Promise<AssembledTransaction<string>>;
+  set_adapter_registry(args: { adapter_registry: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<void>>;
+  finalize_distribution(args: { protocol: string; asset: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<bigint>>;
+  get_yield_distributor(options?: MethodOptions): Promise<AssembledTransaction<string>>;
+  set_yield_distributor(args: { yield_distributor: string | Address }, options?: MethodOptions): Promise<AssembledTransaction<void>>;
+}
+
+export class Client extends ContractClient {
+  constructor(public readonly options: ContractClientOptions) {
+    super(
+      new Spec(["AAAAAgAAAAAAAAAAAAAAB0RhdGFLZXkAAAAABgAAAAAAAAAAAAAABU93bmVyAAAAAAAAAAAAAAAAAAAFQWRtaW4AAAAAAAAAAAAAAAAAAAtDVVNETWFuYWdlcgAAAAAAAAAAAAAAAA9BZGFwdGVyUmVnaXN0cnkAAAAAAAAAAAAAAAAQWWllbGREaXN0cmlidXRvcgAAAAEAAAAyUGVuZGluZyBoYXJ2ZXN0IGZvciBhIHNwZWNpZmljIHByb3RvY29sL2Fzc2V0IHBhaXIAAAAAAA5QZW5kaW5nSGFydmVzdAAAAAAAAgAAABEAAAAT", "AAAAAwAAACRTdGF0ZSBvZiBhIHBlbmRpbmcgaGFydmVzdCBvcGVyYXRpb24AAAAAAAAADEhhcnZlc3RTdGF0ZQAAAAMAAAASTm8gcGVuZGluZyBoYXJ2ZXN0AAAAAAAETm9uZQAAAAAAAAAyWWllbGQgaGFzIGJlZW4gaGFydmVzdGVkICh3aXRoZHJhd24gZnJvbSBwcm90b2NvbCkAAAAAAAlIYXJ2ZXN0ZWQAAAAAAAABAAAANllpZWxkIGhhcyBiZWVuIHJlY29tcG91bmRlZCAocmUtZGVwb3NpdGVkIHRvIHByb3RvY29sKQAAAAAADFJlY29tcG91bmRlZAAAAAI=", "AAAAAQAAADpQZW5kaW5nIGhhcnZlc3QgZGF0YSBzdG9yZWQgYmV0d2VlbiBtdWx0aS1zdGFnZSBvcGVyYXRpb25zAAAAAAAAAAAADlBlbmRpbmdIYXJ2ZXN0AAAAAAAEAAAAAAAAAAZhbW91bnQAAAAAAAsAAAAAAAAABWFzc2V0AAAAAAAAEwAAAAAAAAAIcHJvdG9jb2wAAAARAAAAAAAAAAVzdGF0ZQAAAAAAB9AAAAAMSGFydmVzdFN0YXRl", "AAAABAAAALhFcnJvciBjb2RlcyBmb3IgdGhlIGN1c2RfbWFuYWdlciBjb250cmFjdC4gQ29tbW9uIGVycm9ycyBhcmUgY29kZXMgdGhhdCBtYXRjaCB1cCB3aXRoIHRoZSBidWlsdC1pbgpMZW5kaW5nWWllbGRDb250cm9sbGVyRXJyb3IgZXJyb3IgcmVwb3J0aW5nLiBDVVNETWFuYWdlciBzcGVjaWZpYyBlcnJvcnMgc3RhcnQgYXQgMTAwAAAAAAAAABtMZW5kaW5nWWllbGRDb250cm9sbGVyRXJyb3IAAAAADAAAAAAAAAANSW50ZXJuYWxFcnJvcgAAAAAAAAEAAAAAAAAAF0FscmVhZHlJbml0aWFsaXplZEVycm9yAAAAAAMAAAAAAAAAEVVuYXV0aG9yaXplZEVycm9yAAAAAAAABAAAAAAAAAATTmVnYXRpdmVBbW91bnRFcnJvcgAAAAAIAAAAAAAAAAxCYWxhbmNlRXJyb3IAAAAKAAAAAAAAAA1PdmVyZmxvd0Vycm9yAAAAAAAADAAAAAAAAAAQVW5zdXBwb3J0ZWRBc3NldAAAA+gAAAAAAAAAEFlpZWxkVW5hdmFpbGFibGUAAAPpAAAAMU5vIHBlbmRpbmcgaGFydmVzdCBleGlzdHMgZm9yIHRoaXMgcHJvdG9jb2wvYXNzZXQAAAAAAAAQTm9QZW5kaW5nSGFydmVzdAAAA+oAAAA4QSBoYXJ2ZXN0IGlzIGFscmVhZHkgaW4gcHJvZ3Jlc3MgZm9yIHRoaXMgcHJvdG9jb2wvYXNzZXQAAAAYSGFydmVzdEFscmVhZHlJblByb2dyZXNzAAAD6wAAAChJbnZhbGlkIGhhcnZlc3Qgc3RhdGUgZm9yIHRoaXMgb3BlcmF0aW9uAAAAE0ludmFsaWRIYXJ2ZXN0U3RhdGUAAAAD7AAAAB1ObyB5aWVsZCBhdmFpbGFibGUgdG8gaGFydmVzdAAAAAAAABBOb1lpZWxkVG9IYXJ2ZXN0AAAD7Q==", "AAAAAAAAAAAAAAAHZ2V0X2FweQAAAAACAAAAAAAAAAhwcm90b2NvbAAAABEAAAAAAAAABWFzc2V0AAAAAAAAEwAAAAEAAAAE", "AAAAAAAAAAAAAAAHdXBncmFkZQAAAAABAAAAAAAAAA1uZXdfd2FzbV9oYXNoAAAAAAAD7gAAACAAAAAA", "AAAAAAAAAAAAAAAJZ2V0X3lpZWxkAAAAAAAAAgAAAAAAAAAIcHJvdG9jb2wAAAARAAAAAAAAAAVhc3NldAAAAAAAABMAAAABAAAACw==", "AAAAAAAAAAAAAAAJc2V0X2FkbWluAAAAAAAAAQAAAAAAAAAJbmV3X2FkbWluAAAAAAAAEwAAAAA=", "AAAAAAAAAAAAAAANX19jb25zdHJ1Y3RvcgAAAAAAAAUAAAAAAAAAEXlpZWxkX2Rpc3RyaWJ1dG9yAAAAAAAAEwAAAAAAAAAQYWRhcHRlcl9yZWdpc3RyeQAAABMAAAAAAAAADGN1c2RfbWFuYWdlcgAAABMAAAAAAAAABWFkbWluAAAAAAAAEwAAAAAAAAAFb3duZXIAAAAAAAATAAAAAA==", "AAAAAAAAAAAAAAANZ2V0X2VtaXNzaW9ucwAAAAAAAAIAAAAAAAAACHByb3RvY29sAAAAEQAAAAAAAAAFYXNzZXQAAAAAAAATAAAAAQAAAAs=", "AAAAAAAAAAAAAAANaGFydmVzdF95aWVsZAAAAAAAAAIAAAAAAAAACHByb3RvY29sAAAAEQAAAAAAAAAFYXNzZXQAAAAAAAATAAAAAQAAAAs=", "AAAAAAAAAAAAAAAOY2FuY2VsX2hhcnZlc3QAAAAAAAIAAAAAAAAACHByb3RvY29sAAAAEQAAAAAAAAAFYXNzZXQAAAAAAAATAAAAAA==", "AAAAAAAAAAAAAAAPY2xhaW1fZW1pc3Npb25zAAAAAAIAAAAAAAAACHByb3RvY29sAAAAEQAAAAAAAAAFYXNzZXQAAAAAAAATAAAAAQAAAAs=", "AAAAAAAAAAAAAAAQZ2V0X2N1c2RfbWFuYWdlcgAAAAAAAAABAAAAEw==", "AAAAAAAAAAAAAAAQcmVjb21wb3VuZF95aWVsZAAAAAIAAAAAAAAACHByb3RvY29sAAAAEQAAAAAAAAAFYXNzZXQAAAAAAAATAAAAAQAAAAs=", "AAAAAAAAAAAAAAAQc2V0X2N1c2RfbWFuYWdlcgAAAAEAAAAAAAAADGN1c2RfbWFuYWdlcgAAABMAAAAA", "AAAAAAAAAAAAAAASZGVwb3NpdF9jb2xsYXRlcmFsAAAAAAAEAAAAAAAAAAhwcm90b2NvbAAAABEAAAAAAAAABHVzZXIAAAATAAAAAAAAAAVhc3NldAAAAAAAABMAAAAAAAAABmFtb3VudAAAAAAACwAAAAEAAAAL", "AAAAAAAAAAAAAAATZ2V0X3BlbmRpbmdfaGFydmVzdAAAAAACAAAAAAAAAAhwcm90b2NvbAAAABEAAAAAAAAABWFzc2V0AAAAAAAAEwAAAAEAAAPoAAAH0AAAAA5QZW5kaW5nSGFydmVzdAAA", "AAAAAAAAAAAAAAATd2l0aGRyYXdfY29sbGF0ZXJhbAAAAAAEAAAAAAAAAAhwcm90b2NvbAAAABEAAAAAAAAABHVzZXIAAAATAAAAAAAAAAVhc3NldAAAAAAAABMAAAAAAAAABmFtb3VudAAAAAAACwAAAAEAAAAL", "AAAAAAAAAAAAAAAUZ2V0X2FkYXB0ZXJfcmVnaXN0cnkAAAAAAAAAAQAAABM=", "AAAAAAAAAAAAAAAUc2V0X2FkYXB0ZXJfcmVnaXN0cnkAAAABAAAAAAAAABBhZGFwdGVyX3JlZ2lzdHJ5AAAAEwAAAAA=", "AAAAAAAAAAAAAAAVZmluYWxpemVfZGlzdHJpYnV0aW9uAAAAAAAAAgAAAAAAAAAIcHJvdG9jb2wAAAARAAAAAAAAAAVhc3NldAAAAAAAABMAAAABAAAACw==", "AAAAAAAAAAAAAAAVZ2V0X3lpZWxkX2Rpc3RyaWJ1dG9yAAAAAAAAAAAAAAEAAAAT", "AAAAAAAAAAAAAAAVc2V0X3lpZWxkX2Rpc3RyaWJ1dG9yAAAAAAAAAQAAAAAAAAAReWllbGRfZGlzdHJpYnV0b3IAAAAAAAATAAAAAA==", "AAAAAgAAAAAAAAAAAAAAEFN1cHBvcnRlZEFkYXB0ZXIAAAACAAAAAAAAAAAAAAAMQmxlbmRDYXBpdGFsAAAAAQAAAAAAAAAGQ3VzdG9tAAAAAAABAAAAEQ==", "AAAAAgAAAAAAAAAAAAAAElN1cHBvcnRlZFlpZWxkVHlwZQAAAAAAAwAAAAAAAAAAAAAAB0xlbmRpbmcAAAAAAAAAAAAAAAAJTGlxdWlkaXR5AAAAAAAAAQAAAAAAAAAGQ3VzdG9tAAAAAAABAAAAEQ=="]),
+      options
+    );
+  }
+
+   static deploy<T = Client>(args: { yield_distributor: string | Address; adapter_registry: string | Address; cusd_manager: string | Address; admin: string | Address; owner: string | Address }, options: MethodOptions & Omit<ContractClientOptions, 'contractId'> & { salt?: Uint8Array; address?: string; } & ({ wasmHash: Uint8Array | string; format?: "hex" | "base64"; externalRef?: never; } | { externalRef: ExternalExecutableRef; wasmHash?: never; format?: never; })): Promise<AssembledTransaction<T>> {
+    return ContractClient.deploy(args, options);
+  }
+  public readonly fromJson = {
+    get_apy : this.txFromJson<number>,  upgrade : this.txFromJson<void>,  get_yield : this.txFromJson<bigint>,  set_admin : this.txFromJson<void>,  get_emissions : this.txFromJson<bigint>,  harvest_yield : this.txFromJson<bigint>,  cancel_harvest : this.txFromJson<void>,  claim_emissions : this.txFromJson<bigint>,  get_cusd_manager : this.txFromJson<string>,  recompound_yield : this.txFromJson<bigint>,  set_cusd_manager : this.txFromJson<void>,  deposit_collateral : this.txFromJson<bigint>,  get_pending_harvest : this.txFromJson<PendingHarvest | null>,  withdraw_collateral : this.txFromJson<bigint>,  get_adapter_registry : this.txFromJson<string>,  set_adapter_registry : this.txFromJson<void>,  finalize_distribution : this.txFromJson<bigint>,  get_yield_distributor : this.txFromJson<string>,  set_yield_distributor : this.txFromJson<void>
+  };
+
+  /** @deprecated Use fromJson instead. */
+  public readonly fromJSON = this.fromJson;
+
+}

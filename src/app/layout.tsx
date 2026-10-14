@@ -39,11 +39,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${lato.variable} ${darkerGrotesque.variable} ${radioCanada.variable} ${radioCanadaBig.variable} antialiased bg-theme-grey-3`}
+        className={`${lato.variable} ${darkerGrotesque.variable} ${radioCanada.variable} ${radioCanadaBig.variable} antialiased bg-theme-grey-3 flex min-h-dvh flex-col`}
       >
         <Providers>
           <Header />
-            {children}
+          {/* flex-1 keeps the footer at the bottom of short pages */}
+          <div className="flex-1">{children}</div>
           <Footer />
         </Providers>
       </body>
