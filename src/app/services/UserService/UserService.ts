@@ -1,10 +1,15 @@
 import { Networks, StellarWalletsKit } from "@creit.tech/stellar-wallets-kit";
 import { defaultModules } from "@creit.tech/stellar-wallets-kit/modules/utils";
+import {
+  WalletConnectModule,
+  WalletConnectTargetChain,
+} from "@creit.tech/stellar-wallets-kit/modules/wallet-connect";
 import { NetworkString } from "./types";
 import { DEFAULT_NETWORK, getNetworkConfig } from "@/app/config";
 
 /** The app talks to one network; the wallet must sign for it, so the user is always on DEFAULT_NETWORK. */
 const network: NetworkString = DEFAULT_NETWORK;
+const wcProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
 
 let initialized = false;
 
@@ -13,7 +18,29 @@ function initKit() {
   if (initialized) return;
   initialized = true;
   StellarWalletsKit.init({
-    modules: defaultModules(),
+    modules: [
+      ...defaultModules(),
+      // The LOBSTR module is desktop-extension only; its phone app (and Freighter Mobile) connect over WalletConnect
+      ...(wcProjectId
+        ? [
+            new WalletConnectModule({
+              projectId: wcProjectId,
+              metadata: {
+                name: "CoopStable",
+                description: "Crowdstaking for public goods funding on Stellar",
+                url: location.origin,
+                icons: [`${location.origin}/logo.png`],
+              },
+              // Without this the module only offers pubnet
+              allowedChains: [
+                network === "PUBLIC"
+                  ? WalletConnectTargetChain.PUBLIC
+                  : WalletConnectTargetChain.TESTNET,
+              ],
+            }),
+          ]
+        : []),
+    ],
     network: getNetworkConfig(network).networkPassphrase as Networks,
   });
 }
