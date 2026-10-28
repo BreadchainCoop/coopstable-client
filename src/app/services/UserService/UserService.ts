@@ -41,8 +41,11 @@ export async function connectWallet(
     const { address } = await StellarWalletsKit.authModal();
     onConnected(address, network);
   } catch (error) {
-    // Closing the modal rejects with code -1; anything else is the wallet refusing.
-    if ((error as { code?: number })?.code !== -1) console.error("Wallet connection failed:", error);
+    // Closing the modal rejects with this message; the kit also gives code -1 to any wallet error
+    // without its own code (e.g. LOBSTR's "User declined access"), so the code alone can't tell them apart.
+    if ((error as { message?: string })?.message !== "The user closed the modal.") {
+      console.error("Wallet connection failed:", error);
+    }
     onClosed?.();
   }
 }
