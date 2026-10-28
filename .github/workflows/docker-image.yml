@@ -31,10 +31,12 @@ jobs:
       - name: Build and push
         env:
           STELLAR_NETWORK: ${{ github.ref_name == 'main' && 'PUBLIC' || 'TESTNET' }}
+          WALLETCONNECT_PROJECT_ID: ${{ vars.WALLETCONNECT_PROJECT_ID }}
         run: |
           NAME="ghcr.io/${GITHUB_REPOSITORY,,}"
           docker build \
             --build-arg NEXT_PUBLIC_DEFAULT_NETWORK="${STELLAR_NETWORK}" \
+            --build-arg NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID="${WALLETCONNECT_PROJECT_ID}" \
             --label org.opencontainers.image.source="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
             --label org.opencontainers.image.revision="${GITHUB_SHA}" \
             -t "${NAME}:${CHANNEL}" \
