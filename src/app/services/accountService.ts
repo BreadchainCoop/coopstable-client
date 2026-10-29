@@ -4,6 +4,7 @@ import { NetworkString } from "./UserService/types";
 import { SignTransaction } from "@stellar/stellar-sdk/contract";
 import { requiresTrustline } from "../utils";
 import { TOKEN_CODES } from "../constants";
+import { loadNeedsCosigners, submitViaWallet } from "./multisig";
 
 export type AccountValues = {
   sequenceNumber: string;
@@ -146,6 +147,10 @@ async function createTrustlines({
     tx_builder.addOperation(trustlineOperation);
   }
   const transaction = tx_builder.build();
+  if (await loadNeedsCosigners(config.horizonUrl, walletAddress)) {
+    await submitViaWallet(transaction, config.sorobanUrl);
+    return true;
+  }
   const signedTx = await signTransaction(transaction.toXDR());
   const tx = new Transaction(signedTx.signedTxXdr, config.networkPassphrase);
   return await sendTransaction(tx, stellarRpc);

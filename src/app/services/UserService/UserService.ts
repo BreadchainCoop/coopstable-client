@@ -99,6 +99,12 @@ async function signTransaction(
   return StellarWalletsKit.signTransaction(xdr, opts);
 }
 
+/** The wallet signs, collects any co-signatures (LOBSTR Vault) and submits. Only WalletConnect modules support it. */
+export async function signAndSubmitTransaction(xdr: string) {
+  initKit();
+  return StellarWalletsKit.signAndSubmitTransaction(xdr);
+}
+
 export const userService = {
   connectWallet,
   disconnectWallet,
