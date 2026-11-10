@@ -10,7 +10,7 @@ export const MEMBER_INFO: Omit<MemberInfo, "shareOfYield" | "percentageOfYield">
     },
     {
         name: "All In For Sport",
-        description: "A coordi-nation for grassroots projects using sport for social change",
+        description: "A coordination for grassroots projects using sport for social change",
         treasury: "GDWQX5FSQXOAX23ISBUKJRA4ZRWA4OEEWZFEWQY6OEBQDZZ6PXMDY5PZ",
         website: "https://allinforsport.org/"
     }
