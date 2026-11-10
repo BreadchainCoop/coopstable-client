@@ -14,8 +14,8 @@ test("shows the empty state when no members are registered", () => {
 });
 
 test("names known treasuries and falls back to the address for unknown ones", () => {
-  renderList(["GAPRPZYCIV3QPMCTWSRDNY64EJMZNCJFUCTJHQDQNW6RJ66TEVEH5UDU", "GD7XO3ZI3UDRDEBSDCR556EQU7OFOINE7RMSHCOCXWHXZNO2U4DTXJ2T"]);
-  expect(screen.getByText("Phoenix DeFi Hub")).toBeTruthy();
+  renderList(["GB3CBOD6SB556HEQ2LSG6LMIICYMRDN7ALAIOCAJDXO3Z433SNBUCQDT", "GD7XO3ZI3UDRDEBSDCR556EQU7OFOINE7RMSHCOCXWHXZNO2U4DTXJ2T"]);
+  expect(screen.getByText("AYNI Skate Project")).toBeTruthy();
   expect(screen.getByText("GD7XO3...2T")).toBeTruthy();
   expect(screen.getAllByRole("link", { name: "Website" })).toHaveLength(1);
   expect(screen.queryByText("No projects registered yet")).toBeNull();
