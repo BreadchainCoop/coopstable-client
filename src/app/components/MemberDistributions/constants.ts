@@ -9,9 +9,9 @@ export const MEMBER_INFO: Omit<MemberInfo, "shareOfYield" | "percentageOfYield">
         website: "https://www.ayniskateproject.org/"
     },
     {
-        name: "All In For Sport",
-        description: "A coordination for grassroots projects using sport for social change",
-        treasury: "GDWQX5FSQXOAX23ISBUKJRA4ZRWA4OEEWZFEWQY6OEBQDZZ6PXMDY5PZ",
-        website: "https://allinforsport.org/"
+        name: "Hoops Sagrado",
+        description: "A youth leadership program in Washington D.C. and Guatemala using basketball to connect cultures",
+        treasury: "GBFIOP2JLGZURM7TUFX5QOC7OACO3ZD473QRJBEJ3JR2X7SJ3O5IHQYB",
+        website: "https://hoopssagrado.org/"
     }
 ]
