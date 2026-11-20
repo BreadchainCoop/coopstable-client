@@ -5,7 +5,7 @@ import { useAddTrustlines, useUserBalance, useAccount  } from "@/app/context/Acc
 import { Button } from "../Button";
 import { useTransaction } from "@/app/context/TransactionContext/TransactionContext";
 import { UserContextStateConnected } from "@/app/context/UserContext/types";
-import { SWAP_MODES, TOKEN_CODES } from "@/app/constants";
+import { SWAP_MODES, TOKEN_CODES, BURN_DISABLED } from "@/app/constants";
 import { SignTransaction } from "@stellar/stellar-sdk/contract";
 import { Asset } from "@stellar/stellar-sdk";
 import { parseContractError } from "@/app/utils/contractError";
@@ -57,6 +57,7 @@ export function InitTransaction({ user, signTransaction }: { readonly user: User
   };
 
   const handleBurn = async () => {
+    if (BURN_DISABLED) return;
     if (userBalance.status !== "success") return;
     await burnCUSD(parseFloat(swapState.inputValue));
   };

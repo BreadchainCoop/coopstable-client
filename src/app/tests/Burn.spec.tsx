@@ -72,3 +72,26 @@ test("failed burn transaction", async () => {
 
   cleanup();
 });
+
+test("burn is disabled while redemptions are paused", async () => {
+  setup({
+    xlmBalance: 20,
+    usdcBalance: 1000,
+    cusdBalance: 1000,
+    txFails: false,
+  });
+
+  const swap = await screen.findByTestId("swap");
+  const burnTab = getByRole(swap, "button", { name: "burn mode" }) as HTMLButtonElement;
+  const reverse = getByRole(swap, "button", { name: "switch mode" }) as HTMLButtonElement;
+  expect(burnTab.disabled).toBe(true);
+  expect(reverse.disabled).toBe(true);
+
+  // Neither control leaves mint mode: the form still deposits USDC.
+  fireEvent.click(burnTab);
+  fireEvent.click(reverse);
+  expect(screen.getAllByText("USDC").length).toBeGreaterThan(0);
+  expect(screen.getByText("Burning is temporarily paused.")).toBeTruthy();
+
+  cleanup();
+});
