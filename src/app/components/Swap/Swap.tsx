@@ -1,5 +1,5 @@
 "use client";
-import { TokenCode, TOKEN_CODES, SWAP_MODES } from "@/app/constants";
+import { TokenCode, TOKEN_CODES, SWAP_MODES, BURN_DISABLED } from "@/app/constants";
 import { useUser } from "@/app/context/UserContext/UserContext";
 import { UserContextStateConnected } from "@/app/context/UserContext/types";
 import { useUserBalance } from "@/app/context/AccountContext";
@@ -20,6 +20,9 @@ export function Swap() {
         data-testid="swap"
       >
         <SwapFormHeader />
+        {BURN_DISABLED && (
+          <p className="text-theme-grey-5 pb-2 text-center text-xs">Burning is temporarily paused.</p>
+        )}
         <SwapFrom />
         <ModeReverse />
         <SwapTo />
@@ -57,10 +60,11 @@ function SwapFormHeader() {
       </button>
       <button
         className={cn(
-          "font-theme-2 text-theme-black px-2 pb-1 text-xl leading-none font-black opacity-50 hover:cursor-pointer",
+          "font-theme-2 text-theme-black px-2 pb-1 text-xl leading-none font-black opacity-50 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-25",
           state.mode === SWAP_MODES.BURN && "opacity-100",
         )}
         aria-label="burn mode"
+        disabled={BURN_DISABLED}
         onClick={() => modeChange(SWAP_MODES.BURN)}
       >
         Burn
@@ -140,7 +144,9 @@ function ModeReverse() {
   return (
     <div className="relative h-2">
       <button
-        className="absolute top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 transform border-[1.5px] border-[#B1AEAB] bg-white p-1 hover:cursor-pointer"
+        className="absolute top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 transform border-[1.5px] border-[#B1AEAB] bg-white p-1 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+        aria-label="switch mode"
+        disabled={BURN_DISABLED}
         onClick={() => {
           modeChange(state.mode === SWAP_MODES.MINT ? SWAP_MODES.BURN : SWAP_MODES.MINT);
         }}
