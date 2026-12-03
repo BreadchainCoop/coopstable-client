@@ -28,6 +28,3 @@ export const SWAP_MODES = {
   MINT: "MINT",
   BURN: "BURN",
 } as const;
-
-// Redemptions are paused on the contracts during the recollateralization. Set to false to bring Burn back.
-export const BURN_DISABLED = true;
