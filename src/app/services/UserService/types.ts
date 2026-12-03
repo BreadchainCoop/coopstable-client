@@ -1,10 +1,5 @@
 export type NetworkString = "PUBLIC" | "TESTNET";
 
-export interface WalletConnectionData {
-  walletId: string;
-  timestamp: number;
-}
-
 export type UserService = {
   connectWallet: (
     onConnected: (account: string, network: "PUBLIC" | "TESTNET") => void,

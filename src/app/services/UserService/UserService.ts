@@ -1,93 +1,61 @@
+import { Networks, StellarWalletsKit } from "@creit.tech/stellar-wallets-kit";
+import { defaultModules } from "@creit.tech/stellar-wallets-kit/modules/utils";
 import {
-  allowAllModules,
-  FREIGHTER_ID,
-  ISupportedWallet,
-  StellarWalletsKit,
-  WalletNetwork,
-} from "@creit.tech/stellar-wallets-kit";
-import { NetworkString, WalletConnectionData } from "./types";
-import { DEFAULT_NETWORK, SUPPORTED_NETWORKS } from "@/app/config";
-const WALLET_CONNECTION_KEY = "coop-stable-wallet-connection";
+  WalletConnectModule,
+  WalletConnectTargetChain,
+} from "@creit.tech/stellar-wallets-kit/modules/wallet-connect";
+import { NetworkString } from "./types";
+import { DEFAULT_NETWORK, getNetworkConfig } from "@/app/config";
 
-let kit: StellarWalletsKit | null = null;
+/** The app talks to one network; the wallet must sign for it, so the user is always on DEFAULT_NETWORK. */
+const network: NetworkString = DEFAULT_NETWORK;
+const wcProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
 
-function getKit(): StellarWalletsKit {
-  if (!kit) {
-    kit = new StellarWalletsKit({
-      network: DEFAULT_NETWORK === SUPPORTED_NETWORKS.TESTNET ? WalletNetwork.TESTNET : WalletNetwork.PUBLIC,
-      selectedWalletId: FREIGHTER_ID,
-      modules: allowAllModules(),
-    });
-  }
-  return kit;
+let initialized = false;
+
+/** Browser-only: the kit reads its saved address and wallet from localStorage. */
+function initKit() {
+  if (initialized) return;
+  initialized = true;
+  StellarWalletsKit.init({
+    modules: [
+      ...defaultModules(),
+      // The LOBSTR module is desktop-extension only; its phone app (and Freighter Mobile) connect over WalletConnect
+      ...(wcProjectId
+        ? [
+            new WalletConnectModule({
+              projectId: wcProjectId,
+              metadata: {
+                name: "CoopStable",
+                description: "Crowdstaking for public goods funding on Stellar",
+                url: location.origin,
+                icons: [`${location.origin}/logo.png`],
+              },
+              // Without this the module only offers pubnet
+              allowedChains: [
+                network === "PUBLIC"
+                  ? WalletConnectTargetChain.PUBLIC
+                  : WalletConnectTargetChain.TESTNET,
+              ],
+            }),
+          ]
+        : []),
+    ],
+    network: getNetworkConfig(network).networkPassphrase as Networks,
+  });
 }
 
-function isConnectionValid(data: WalletConnectionData): boolean {
-  const EXPIRY_TIME = 24 * 60 * 60 * 1000;
-  return Date.now() - data.timestamp < EXPIRY_TIME;
-}
-
-function saveConnectionInfo(walletId: string) {
-  try {
-    const data: WalletConnectionData = {
-      walletId,
-      timestamp: Date.now(),
-    };
-    sessionStorage.setItem(WALLET_CONNECTION_KEY, JSON.stringify(data));
-  } catch (error) {
-    console.error("Failed to save connection info:", error);
-  }
-}
-
-function clearConnectionInfo() {
-  try {
-    sessionStorage.removeItem(WALLET_CONNECTION_KEY);
-  } catch (error) {
-    console.error("Failed to clear connection info:", error);
-  }
-}
-
-function getSavedConnectionInfo(): WalletConnectionData | null {
-  try {
-    const saved = sessionStorage.getItem(WALLET_CONNECTION_KEY);
-    if (!saved) return null;
-    
-    const data = JSON.parse(saved) as WalletConnectionData;
-    if (!isConnectionValid(data)) {
-      sessionStorage.removeItem(WALLET_CONNECTION_KEY);
-      return null;
-    }
-    
-    return data;
-  } catch (error) {
-    console.error("Failed to get connection info:", error);
-    return null;
-  }
-}
-
+/** The kit keeps the connected address until disconnect, so this never prompts the wallet. */
 export async function restoreConnection(
   onConnected: (account: string, network: NetworkString) => void,
-  onError?: (error: Error) => void
 ): Promise<boolean> {
+  initKit();
   try {
-    const savedInfo = getSavedConnectionInfo();
-    if (!savedInfo) return false;
-
-    getKit().setWallet(savedInfo.walletId);
-
-    const { address } = await getKit().getAddress();
-    const { network } = await getKit().getNetwork();
-    
-    if (network !== "TESTNET" && network !== "PUBLIC") {
-      throw new Error("Invalid network string");
-    }
-
+    const { address } = await StellarWalletsKit.getAddress();
     onConnected(address, network);
     return true;
-  } catch (error) {
-    clearConnectionInfo();
-    onError?.(error as Error);
-    return false;
+  } catch {
+    return false; // nothing connected yet
   }
 }
 
@@ -95,25 +63,23 @@ export async function connectWallet(
   onConnected: (account: string, network: NetworkString) => void,
   onClosed?: () => void,
 ) {
-  await getKit().openModal({
-    onWalletSelected: async (option: ISupportedWallet) => {
-      getKit().setWallet(option.id);
-      const account = (await getKit().getAddress()).address;
-      const network = (await getKit().getNetwork()).network;
-      if (network !== "TESTNET" && network !== "PUBLIC")
-        throw new Error("invalid network string");
-
-      saveConnectionInfo(option.id);
-
-      onConnected(account, network);
-    },
-    onClosed: () => onClosed?.(),
-  });
+  initKit();
+  try {
+    const { address } = await StellarWalletsKit.authModal();
+    onConnected(address, network);
+  } catch (error) {
+    // Closing the modal rejects with this message; the kit also gives code -1 to any wallet error
+    // without its own code (e.g. LOBSTR's "User declined access"), so the code alone can't tell them apart.
+    if ((error as { message?: string })?.message !== "The user closed the modal.") {
+      console.error("Wallet connection failed:", error);
+    }
+    onClosed?.();
+  }
 }
 
 export async function disconnectWallet() {
-  await getKit().disconnect();
-  clearConnectionInfo();
+  initKit();
+  await StellarWalletsKit.disconnect();
 }
 
 async function signTransaction(
@@ -129,7 +95,14 @@ async function signTransaction(
   signedTxXdr: string;
   signerAddress?: string;
 }> {
-  return getKit().signTransaction(xdr, opts);
+  initKit();
+  return StellarWalletsKit.signTransaction(xdr, opts);
+}
+
+/** The wallet signs, collects any co-signatures (LOBSTR Vault) and submits. Only WalletConnect modules support it. */
+export async function signAndSubmitTransaction(xdr: string) {
+  initKit();
+  return StellarWalletsKit.signAndSubmitTransaction(xdr);
 }
 
 export const userService = {

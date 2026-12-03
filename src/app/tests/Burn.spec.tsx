@@ -63,7 +63,7 @@ test("failed burn transaction", async () => {
     await screen.findByTestId("swap"),
     "button",
     {
-      name: "Mint",
+      name: "Minting is paused", // mint is paused on mainnet
     },
   );
   await fireEvent.click(mintButton);

@@ -4,6 +4,7 @@ import { NetworkString } from "./UserService/types";
 import { SignTransaction } from "@stellar/stellar-sdk/contract";
 import { requiresTrustline } from "../utils";
 import { TOKEN_CODES } from "../constants";
+import { loadNeedsCosigners, submitViaWallet } from "./multisig";
 
 export type AccountValues = {
   sequenceNumber: string;
@@ -42,6 +43,11 @@ export type AccountService = {
   }) => Promise<boolean>;
 };
 
+// Trustlines created before the fix were capped at 1,200, which makes larger mints fail in the token contract.
+// ponytail: any limit below the max is re-offered, so a user's own lower cap gets nagged; add a dismiss if anyone sets one.
+const MAX_TRUST_LIMIT = "922337203685.4775807";
+const isCapped = (limit: string) => limit !== MAX_TRUST_LIMIT;
+
 async function fetchAccount(account: string, network: NetworkString) {
   const config = getNetworkConfig(network);
   const server = new Horizon.Server(config.horizonUrl);
@@ -66,20 +72,14 @@ async function fetchAccount(account: string, network: NetworkString) {
           acc.USDC = {
             asset: accountAsset,
             balance: balance.balance,
-            requiresTrustline: requiresTrustline(
-              accountAsset,
-              protocolAssets,
-            ),
+            requiresTrustline: requiresTrustline(accountAsset, protocolAssets) || isCapped(balance.limit),
           };
         }
         if (balance.asset_code === TOKEN_CODES.CUSD.toUpperCase()) {
           acc.CUSD = {
             asset: accountAsset,
             balance: balance.balance,
-            requiresTrustline: requiresTrustline(
-              accountAsset,
-              protocolAssets,
-            ),
+            requiresTrustline: requiresTrustline(accountAsset, protocolAssets) || isCapped(balance.limit),
           };
         }
       }
@@ -143,13 +143,14 @@ async function createTrustlines({
   });
   for (let asset of assets) {
     console.log('Trustline asset', asset);
-    const trustlineOperation = Operation.changeTrust({
-      asset: asset,
-      limit: '1200',
-    });
+    const trustlineOperation = Operation.changeTrust({ asset }); // no limit = the maximum
     tx_builder.addOperation(trustlineOperation);
   }
   const transaction = tx_builder.build();
+  if (await loadNeedsCosigners(config.horizonUrl, walletAddress)) {
+    await submitViaWallet(transaction, config.sorobanUrl);
+    return true;
+  }
   const signedTx = await signTransaction(transaction.toXDR());
   const tx = new Transaction(signedTx.signedTxXdr, config.networkPassphrase);
   return await sendTransaction(tx, stellarRpc);
@@ -181,7 +182,7 @@ async function sendTransaction(transaction: Transaction, stellarRpc: rpc.Server)
   }
   
   if (getTxResponse.status === 'SUCCESS') {
-    console.log('Transaction successful:', transaction.hash().toString('hex'));
+    console.log('Transaction successful:', sendTxResponse.hash);
     await new Promise((resolve) => setTimeout(resolve, 500));
     return true;
   } else {

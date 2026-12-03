@@ -38,12 +38,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {/* hero.jpg is a CSS background (found late); fetch it with the HTML */}
+        <link rel="preload" href="/hero.jpg" as="image" fetchPriority="high" />
+      </head>
       <body
-        className={`${lato.variable} ${darkerGrotesque.variable} ${radioCanada.variable} ${radioCanadaBig.variable} antialiased bg-theme-grey-3`}
+        className={`${lato.variable} ${darkerGrotesque.variable} ${radioCanada.variable} ${radioCanadaBig.variable} antialiased bg-theme-grey-3 flex min-h-dvh flex-col`}
       >
         <Providers>
           <Header />
-            {children}
+          {/* flex-1 keeps the footer at the bottom of short pages */}
+          <div className="flex-1">{children}</div>
           <Footer />
         </Providers>
       </body>

@@ -50,10 +50,10 @@ export const chainConfig: ChainConfig = {
     sorobanUrl: "https://soroban-testnet.stellar.org",
     horizonUrl: "https://horizon-testnet.stellar.org",
     yieldController: {
-      contractId: "CDQ4ZR3JPDKKH3UYI76L5AQWQ22L55ALICUS3V7HP4KX7IFNX3EVKYN4",
+      contractId: "CCWDZJELXGNBEKEKIPWMUML6G7IQHJDOFPAPPU6LT4Q2EBXQCBJW2H37",
     },
     yieldDistributor: {
-      contractId: "CB5Q45PDLKT2DIVCCWPQZHM5IRNAISXO6CYYFLTXQNVKJMO3R7P57KTL",
+      contractId: "CDQTF47IR5IFXE3BIY62EFCQIDF27TRDRHGPPM7O52MY36F3DLK2I7O4",
     },
     cusd: {
       contractId: "CDHBZE4M6EGNYX2436W2FLZGWUSWQQKCC7TORNQJ7SFRC3R5QQ2N7TF2",
@@ -66,7 +66,7 @@ export const chainConfig: ChainConfig = {
       code: TOKEN_CODES.USDC,
     },
     cusdManager: {
-      contractId: "CAC5BKWLZGR7XQBDDBO2JFH3PTQ5KW5WRFCKO3XBAJEVJH4SYX7HNNHL",
+      contractId: "CCPHYUUQWP7KM6WIWIC6QHQ4NEPYYUHFATAYJFGY7VQG7AUETLVUXJLJ",
     },
     blend: {
       contractId: "CB22KRA3YZVCNCQI64JQ5WE7UY2VAV7WFLK6A2JN3HEX56T2EDAFO7QF",

@@ -33,14 +33,14 @@ export function useBurnCUSD(setTxLink: (txLink: string) => void) {
   });
 }
 
-export function useGetTotalMembers() {
+export function useGetMembers() {
   const context = useContext(ContractContext);
   if (!context)
-    throw new Error("useGetTotalMembers must be used within a ContractContext");
+    throw new Error("useGetMembers must be used within a ContractContext");
   
   return useQuery({
-    queryKey: QUERY_KEYS.TOTAL_MEMBERS,
-    queryFn: context.yieldDistributor.getTotalMembers,
+    queryKey: QUERY_KEYS.MEMBERS,
+    queryFn: context.yieldDistributor.getMembers,
     refetchOnWindowFocus: false,
   });
 }
@@ -55,6 +55,18 @@ export function useGetTotalDistributed() {
     queryFn: context.yieldDistributor.getTotalDistributed,
     refetchOnWindowFocus: false,
     refetchInterval: 3000,
+  });
+}
+
+export function useGetFundedProjects() {
+  const context = useContext(ContractContext);
+  if (!context)
+    throw new Error("useGetFundedProjects must be used within a ContractContext");
+
+  return useQuery({
+    queryKey: QUERY_KEYS.FUNDED_PROJECTS,
+    queryFn: context.yieldDistributor.getFundedProjects,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -101,7 +113,7 @@ export function useYieldData() {
   if (!context)
     throw new Error("useYieldData must be used within a ContractContext");
   
-  const { data: totalMembers } = useGetTotalMembers();
+  const totalMembers = useGetMembers().data?.length;
   const { data: treasuryShare } = useGetTreasuryShare();
   const { data: totalYield } = useGetYield();
   
