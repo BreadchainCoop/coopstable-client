@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { cleanup, fireEvent, getByRole, screen } from "@testing-library/react";
 import { setup } from "./fixtures/fixtures";
 
-test("sucessful mint transaction", async () => {
+// Mint is paused on mainnet (tests run as PUBLIC); restore the submit flow here when it is re-enabled.
+test("mint is paused on mainnet", async () => {
   setup({
     xlmBalance: 20,
     usdcBalance: 1000,
@@ -10,32 +11,24 @@ test("sucessful mint transaction", async () => {
     txFails: false,
   });
 
-  // click connect wallet button
   await fireEvent.click(
     await getByRole(await screen.findByTestId("header"), "button", {
       name: "Sign In",
     }),
   );
 
-  // input swap transacton value
   const input = await screen.findByRole("textbox");
-  await expect(input).toBeTruthy();
   fireEvent.change(input, { target: { value: "500" } });
-  expect((input as HTMLInputElement).value).toBe("500");
 
-  // click mint to submit transaction and open dialog
-  const mintButton = await getByRole(
+  const pausedButton = await getByRole(
     await screen.findByTestId("swap"),
     "button",
     {
-      name: "Mint",
+      name: "Minting is paused",
     },
   );
-  await expect(mintButton).toBeTruthy();
-  await fireEvent.click(mintButton);
-  await expect(await screen.findByText("Mint status")).toBeTruthy();
-
-  // await expect(await screen.findByText("Mint success!"));
+  expect((pausedButton as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByText("Mint status")).toBeNull();
 });
 
 test.skip("failed mint transaction", async () => {

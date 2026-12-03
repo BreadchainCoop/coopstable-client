@@ -9,6 +9,10 @@ import { SWAP_MODES, TOKEN_CODES } from "@/app/constants";
 import { SignTransaction } from "@stellar/stellar-sdk/contract";
 import { Asset } from "@stellar/stellar-sdk";
 import { parseContractError } from "@/app/utils/contractError";
+import { DEFAULT_NETWORK, SUPPORTED_NETWORKS } from "@/app/config";
+
+// ponytail: hard-coded mainnet mint pause, matching the controller pause (mint only; burn stays open). Delete to re-enable.
+const MINT_PAUSED = DEFAULT_NETWORK === SUPPORTED_NETWORKS.PUBLIC;
 
 export function InitTransaction({ user, signTransaction }: { readonly user: UserContextStateConnected, readonly signTransaction: SignTransaction }) {
   const { state: swapState } = useSwap();
@@ -69,6 +73,14 @@ export function InitTransaction({ user, signTransaction }: { readonly user: User
       signTransaction: signTransaction
     });
   };
+
+  if (MINT_PAUSED && swapState.mode === SWAP_MODES.MINT) {
+    return (
+      <Button size="large" fullWidth disabled>
+        Minting is paused
+      </Button>
+    );
+  }
 
   if (assetsRequiringTrustline.length > 0) {
     return (
